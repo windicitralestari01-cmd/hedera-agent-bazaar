@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hedera Agent Bazaar — Seller Board</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1a1a2e; background: #f7f7fb; }
+  h1 { font-size: 1.8rem; } h1 span { color: #6c4cf1; }
+  .card { background: #fff; border: 1px solid #e3e3ee; border-radius: 12px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .price { font-weight: 700; color: #0a7d4a; }
+  .floor { color: #666; font-size: .9rem; }
+  code { background: #eef; padding: .1rem .35rem; border-radius: 4px; }
+  .mono { font-family: ui-monospace, monospace; font-size: .85rem; word-break: break-all; }
+  #sales li { margin: .4rem 0; }
+  .ok { color: #0a7d4a; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>🛍️ Hedera Agent Bazaar <span>— Seller Board</span></h1>
+<p>AI agents buy &amp; sell services on <b>Hedera testnet</b>. Discovery → negotiation → <b>x402 + HBAR</b> payment → delivery, with every delivery anchored on <b>HCS</b>.</p>
+
+<div class="card">
+  <h2>Status</h2>
+  <div id="health">Loading…</div>
+</div>
+
+<div class="card">
+  <h2>📋 Catalog</h2>
+  <div id="catalog">Loading…</div>
+</div>
+
+<div class="card">
+  <h2>🧾 Recent deliveries</h2>
+  <ul id="sales"><li>Loading…</li></ul>
+</div>
+
+<div class="card">
+  <h2>🤖 How a buyer agent uses this</h2>
+  <ol>
+    <li><code>GET /v1/catalog</code> — discover services &amp; prices</li>
+    <li><code>POST /v1/negotiate</code> — haggle (up to 3 rounds, floor price enforced)</li>
+    <li><code>POST /v1/fulfill</code> — pay the agreed price via x402 (402 → pay → 200)</li>
+    <li>Delivery receipt is written to HCS — verify on <a href="https://hashscan.io/testnet" target="_blank" rel="noreferrer">HashScan</a></li>
+  </ol>
+  <p>Run the buyer agent: <code>cd buyer &amp;&amp; npm run agent</code></p>
+</div>
+
+<script>
+async function load() {
+  const h = await (await fetch('/health')).json();
+  document.getElementById('health').innerHTML =
+    `<span class="ok">● LIVE</span> — network <code>${h.network}</code> · seller <code>${h.seller}</code> · self-facilitating x402`;
+  const c = await (await fetch('/v1/catalog')).json();
+  document.getElementById('catalog').innerHTML = c.services.map(s => `
+    <div style="margin:.8rem 0">
+      <b>${s.name}</b> — <span class="price">${s.listPriceHbar} HBAR</span>
+      <span class="floor">(floor ${s.floorPriceHbar} HBAR)</span><br/>
+      <span>${s.description}</span><br/>
+      <span class="mono">id: ${s.id}</span>
+    </div>`).join('');
+  const s = await (await fetch('/v1/sales')).json();
+  document.getElementById('sales').innerHTML = s.sales.length
+    ? s.sales.map(o => `<li><b>${o.serviceId}</b> — ${o.priceTinybars} tinybars · HCS #${o.delivery?.hcsSequence} · <span class="mono">${o.delivery?.hcsTxId ?? ''}</span></li>`).join('')
+    : '<li>No deliveries yet — run the buyer agent.</li>';
+}
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>
