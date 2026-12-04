@@ -1,0 +1,11 @@
+{
+  "name": "hedera-agent-bazaar",
+  "private": true,
+  "scripts": {
+    "demo": "bash demo/run-demo.sh",
+    "install:all": "npm --prefix seller install && npm --prefix buyer install",
+    "test": "cd seller && npx tsx test/negotiate.test.ts",
+    "typecheck": "cd seller && npx tsc --noEmit && cd ../buyer && npx tsc --noEmit"
+  },
+  "version": "0.1.0"
+}

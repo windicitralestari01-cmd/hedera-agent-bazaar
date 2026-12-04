@@ -1,0 +1,7 @@
+# Hedera Agent Bazaar — repo hygiene
+node_modules/
+dist/
+.env
+proof.json
+*.log
+.DS_Store
